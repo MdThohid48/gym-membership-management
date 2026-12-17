@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Trainers{% endblock %}
+{% block heading %}Trainers{% endblock %}
+{% block content %}
+<div class="page-toolbar">
+  <p class="muted">Trainer directory and member coaching assignments.</p>
+  <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#trainerModal">＋ Add trainer</button>
+</div>
+
+<div class="plan-grid">
+  {% for t in trainers %}
+  <article class="plan-card">
+    <div class="d-flex justify-content-between align-items-start">
+      <div class="trainer-icon">{{ t.trainer_name[0]|upper }}</div>
+      <button class="btn btn-sm btn-light" type="button" data-bs-toggle="modal" data-bs-target="#editTrainer{{ t.trainer_id }}">Edit</button>
+    </div>
+    <h2>{{ t.trainer_name }}</h2>
+    <p class="muted">{{ t.specialization }}</p>
+    <div class="plan-foot">{{ t.phone }} <span class="tabular">₹{{ '{:,.0f}'.format(t.salary) }} / mo</span></div>
+  </article>
+  {% else %}
+  <div class="panel empty" style="grid-column: 1 / -1;">No trainers added yet.</div>
+  {% endfor %}
+</div>
+
+<div class="panel mt-4">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">Coaching</span>
+      <h2>Training assignments</h2>
+    </div>
+    <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#assignModal">Assign trainer</button>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Member</th>
+          <th scope="col">Trainer</th>
+          <th scope="col">Assigned</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in assignments %}
+        <tr>
+          <td><b>{{ a.full_name }}</b></td>
+          <td>{{ a.trainer_name }}</td>
+          <td>{{ a.assigned_date }}</td>
+          <td>
+            <span class="badge-status {{ 'ok' if a.assignment_status == 'Active' else ('off' if a.assignment_status == 'Cancelled' else 'neutral') }}">
+              {{ a.assignment_status }}
+            </span>
+          </td>
+          <td class="actions-cell">
+            {% if a.assignment_status == 'Active' %}
+              <form class="d-inline" method="post" action="{{ url_for('update_assignment_status', assignment_id=a.assignment_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="assignment_status" value="Completed">
+                <button class="btn btn-sm btn-light" type="submit">Complete</button>
+              </form>
+              <form class="d-inline" method="post" action="{{ url_for('update_assignment_status', assignment_id=a.assignment_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="assignment_status" value="Cancelled">
+                <button class="btn btn-sm btn-outline-secondary" type="submit">Cancel</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty">No training assignments yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% for t in trainers %}
+<div class="modal fade" id="editTrainer{{ t.trainer_id }}" tabindex="-1" aria-labelledby="editTrainerLabel{{ t.trainer_id }}" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" method="post" action="{{ url_for('update_trainer', trainer_id=t.trainer_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="editTrainerLabel{{ t.trainer_id }}">Edit {{ t.trainer_name }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="editTName{{ t.trainer_id }}">Name</label>
+        <input class="form-control mb-3" id="editTName{{ t.trainer_id }}" name="trainer_name" value="{{ t.trainer_name }}" maxlength="120" required>
+
+        <label class="form-label" for="editTSpec{{ t.trainer_id }}">Specialization</label>
+        <input class="form-control mb-3" id="editTSpec{{ t.trainer_id }}" name="specialization" value="{{ t.specialization }}" maxlength="120" required>
+
+        <label class="form-label" for="editTPhone{{ t.trainer_id }}">Phone</label>
+        <input class="form-control mb-3" id="editTPhone{{ t.trainer_id }}" name="phone" type="tel" value="{{ t.phone }}" maxlength="20" required>
+
+        <label class="form-label" for="editTSalary{{ t.trainer_id }}">Monthly salary (₹)</label>
+        <input class="form-control" id="editTSalary{{ t.trainer_id }}" name="salary" type="number" min="0" step="0.01" value="{{ t.salary }}" required>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" type="submit">Update trainer</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+<div class="modal fade" id="trainerModal" tabindex="-1" aria-labelledby="addTrainerLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" method="post" action="{{ url_for('add_trainer') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="addTrainerLabel">Add trainer</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="newTName">Name</label>
+        <input class="form-control mb-3" id="newTName" name="trainer_name" maxlength="120" required>
+
+        <label class="form-label" for="newTSpec">Specialization</label>
+        <input class="form-control mb-3" id="newTSpec" name="specialization" maxlength="120" required>
+
+        <label class="form-label" for="newTPhone">Phone</label>
+        <input class="form-control mb-3" id="newTPhone" name="phone" type="tel" maxlength="20" required>
+
+        <label class="form-label" for="newTSalary">Monthly salary (₹)</label>
+        <input class="form-control" id="newTSalary" name="salary" type="number" min="0" step="0.01" required>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save trainer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="assignModal" tabindex="-1" aria-labelledby="assignTrainerLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" method="post" action="{{ url_for('assign_trainer') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="assignTrainerLabel">Assign trainer</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="assignTMember">Member</label>
+        <select class="form-select mb-3" id="assignTMember" name="member_id" required>
+          {% for m in members %}<option value="{{ m.member_id }}">{{ m.full_name }}</option>{% endfor %}
+        </select>
+
+        <label class="form-label" for="assignTTrainer">Trainer</label>
+        <select class="form-select" id="assignTTrainer" name="trainer_id" required>
+          {% for t in trainers %}<option value="{{ t.trainer_id }}">{{ t.trainer_name }} ({{ t.specialization }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" type="submit">Assign trainer</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

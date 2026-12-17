@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Memberships{% endblock %}
+{% block heading %}Memberships{% endblock %}
+{% block content %}
+<div class="page-toolbar">
+  <p class="muted">Assign plans and review current and past terms.</p>
+  <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#assignModal">＋ Assign plan</button>
+</div>
+
+<div class="panel">
+  <div class="filter-bar">
+    <form class="search-row" method="get" action="{{ url_for('memberships') }}" role="search">
+      <input type="hidden" name="status" value="{{ status_filter }}">
+      <label class="visually-hidden" for="ms-search">Search memberships</label>
+      <input class="form-control" id="ms-search" name="q" value="{{ q }}" placeholder="Search member, plan, or membership ID">
+      <button class="btn btn-outline-secondary" type="submit">Search</button>
+      {% if q %}<a class="btn btn-light" href="{{ url_for('memberships', status=status_filter) }}">Clear</a>{% endif %}
+    </form>
+    <div class="filter-pills" role="group" aria-label="Filter by status">
+      {% for val, label in [('all', 'All'), ('Active', 'Active'), ('Upcoming', 'Upcoming'), ('Expired', 'Expired'), ('Cancelled', 'Cancelled')] %}
+        <a class="filter-pill {% if status_filter == val %}active{% endif %}" href="{{ url_for('memberships', q=q, status=val) }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Member</th>
+          <th scope="col">Plan</th>
+          <th scope="col">Start</th>
+          <th scope="col">End</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="text-end">Price</th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for x in memberships %}
+        <tr>
+          <td><b>{{ x.full_name }}</b><small class="d-block muted">Membership #{{ x.membership_id }}</small></td>
+          <td>{{ x.plan_name }}</td>
+          <td>{{ x.start_date }}</td>
+          <td>{{ x.end_date }}</td>
+          <td>
+            <span class="badge-status {{ 'ok' if x.effective_status == 'Active' else ('neutral' if x.effective_status == 'Cancelled' else ('wait' if x.effective_status == 'Upcoming' else 'off')) }}">
+              {{ x.effective_status }}
+            </span>
+          </td>
+          <td class="text-end tabular">₹{{ '{:,.2f}'.format(x.price) }}</td>
+          <td class="actions-cell">
+            {% if x.membership_status != 'Cancelled' and x.effective_status == 'Active' %}
+              <form class="d-inline" method="post" action="{{ url_for('cancel_membership', membership_id=x.membership_id) }}" onsubmit="return confirm('Cancel membership #{{ x.membership_id }} for {{ x.full_name }}?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-secondary" type="submit">Cancel</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty">No memberships found matching your filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="assignModal" tabindex="-1" aria-labelledby="assignMsLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" method="post" action="{{ url_for('add_membership') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="assignMsLabel">Assign membership</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="assignMember">Member</label>
+        <select class="form-select mb-3" id="assignMember" name="member_id" required>
+          {% for m in members %}<option value="{{ m.member_id }}">{{ m.full_name }}</option>{% endfor %}
+        </select>
+
+        <label class="form-label" for="assignPlan">Plan</label>
+        <select class="form-select mb-3" id="assignPlan" name="plan_id" required>
+          {% for p in plans %}<option value="{{ p.plan_id }}">{{ p.plan_name }} ({{ p.duration_months }} mo · ₹{{ '{:,.0f}'.format(p.price) }})</option>{% endfor %}
+        </select>
+
+        <label class="form-label" for="assignStart">Start date</label>
+        <input class="form-control" id="assignStart" type="date" name="start_date" required value="{{ today }}">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" type="submit">Assign</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

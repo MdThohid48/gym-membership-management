@@ -1,0 +1,2 @@
+# Optional dependency for generating genuine browser screenshots after the app is running.
+playwright>=1.48,<2

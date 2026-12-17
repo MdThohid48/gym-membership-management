@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Analytics{% endblock %}
+{% block heading %}Analytics{% endblock %}
+{% block content %}
+<div class="page-toolbar">
+  <p class="muted">Trends calculated from membership, payment, and attendance records.</p>
+  <span class="date-pill"><span class="pulse-dot" aria-hidden="true"></span> LIVE DATABASE</span>
+</div>
+
+<div id="analyticsState" class="analytics-state" role="status" aria-live="polite">Loading analytics from MySQL…</div>
+
+<div class="chart-grid">
+  <article class="panel chart-panel">
+    <div class="panel-head"><div><span class="eyebrow">Visits</span><h2>Monthly attendance</h2></div></div>
+    <canvas id="attendanceChart" aria-label="Monthly attendance chart" role="img"></canvas>
+  </article>
+  <article class="panel chart-panel">
+    <div class="panel-head"><div><span class="eyebrow">Collections</span><h2>Monthly revenue</h2></div></div>
+    <canvas id="revenueChart" aria-label="Monthly revenue chart" role="img"></canvas>
+  </article>
+  <article class="panel chart-panel">
+    <div class="panel-head"><div><span class="eyebrow">Mix</span><h2>Plan distribution</h2></div></div>
+    <canvas id="plansChart" aria-label="Membership plan distribution chart" role="img"></canvas>
+  </article>
+  <article class="panel chart-panel">
+    <div class="panel-head"><div><span class="eyebrow">Portfolio</span><h2>Membership status</h2></div></div>
+    <canvas id="statusChart" aria-label="Membership status chart" role="img"></canvas>
+  </article>
+</div>
+
+<div class="list-grid">
+  <div class="panel">
+    <span class="eyebrow">Top Plan</span>
+    <h2 id="popularPlan">—</h2>
+  </div>
+  <div class="panel">
+    <span class="eyebrow">Monthly Visits</span>
+    <h2 id="monthlyAttendance" class="tabular">—</h2>
+  </div>
+  <div class="panel">
+    <span class="eyebrow">Most Active Members</span>
+    <div id="activeList" class="mt-2"></div>
+  </div>
+  <div class="panel">
+    <span class="eyebrow">Low Attendance · 30 Days</span>
+    <div id="lowList" class="mt-2"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

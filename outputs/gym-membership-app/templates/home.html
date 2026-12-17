@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2ec">
+  <title>GymDesk · Modern Strength &amp; Conditioning Club</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=3) }}">
+</head>
+<body class="home-page">
+  <header class="home-nav">
+    <div class="home-container home-nav-inner">
+      <a class="brand p-0" href="{{ url_for('home') }}">
+        <span class="brand-mark">G</span>
+        <span>GYM<span class="brand-light">DESK</span></span>
+      </a>
+      <nav class="home-links" aria-label="Home navigation">
+        <a href="#spaces">Spaces</a>
+        <a href="#plans">Memberships</a>
+        <a href="#coaches">Coaches</a>
+      </nav>
+      <div class="home-nav-actions">
+        {% if session.get('role') == 'admin' %}
+          <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Admin Workspace →</a>
+        {% elif session.get('role') == 'member' %}
+          <a class="btn btn-primary" href="{{ url_for('member_portal') }}">My Account →</a>
+        {% else %}
+          <a class="btn btn-outline-secondary" href="{{ url_for('member_register') }}">Create login</a>
+          <a class="btn btn-primary" href="{{ url_for('login') }}">Sign in</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="home-hero">
+      <div class="home-container home-hero-grid">
+        <div class="home-hero-copy">
+          <span class="eyebrow">Strength · Conditioning · Recovery</span>
+          <h1>Built for consistent training, every single day.</h1>
+          <p class="home-lead">
+            A calm, thoughtfully equipped fitness club with structured strength programming,
+            certified coaches, and transparent membership tracking.
+          </p>
+          <div class="home-cta-row">
+            <a class="btn btn-primary" href="{{ url_for('login') }}">Member &amp; Staff Sign In →</a>
+            <a class="btn btn-outline-secondary" href="{{ url_for('member_register') }}">Activate Member Portal</a>
+          </div>
+          <div class="home-metrics">
+            <div>
+              <strong class="tabular">{{ stats.member_count or 30 }}+</strong>
+              <span>Active Members</span>
+            </div>
+            <div>
+              <strong class="tabular">{{ stats.trainer_count or 5 }}</strong>
+              <span>Certified Coaches</span>
+            </div>
+            <div>
+              <strong class="tabular">{{ stats.plan_count or 4 }}</strong>
+              <span>Flexible Plans</span>
+            </div>
+          </div>
+        </div>
+        <div class="home-hero-media">
+          <img src="{{ url_for('static', filename='img/hero-gym.jpg') }}" alt="Sunlit boutique gym floor with strength racks and kettlebells" loading="eager">
+          <div class="home-media-caption">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Open daily · 05:30 AM – 10:30 PM</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="spaces" class="home-section home-section-alt">
+      <div class="home-container">
+        <div class="home-section-head">
+          <span class="eyebrow">Training Spaces</span>
+          <h2>Designed for focused movement</h2>
+          <p class="muted">Every zone is laid out for unhurried sets, personal coaching, and daily mobility work.</p>
+        </div>
+
+        <div class="home-gallery">
+          <article class="home-feature-card">
+            <div class="home-feature-img">
+              <img src="{{ url_for('static', filename='img/coaching-session.jpg') }}" alt="Fitness coach guiding a member on barbell deadlift technique" loading="lazy">
+            </div>
+            <div class="home-feature-body">
+              <span class="eyebrow">1-on-1 Coaching</span>
+              <h3>Personal Strength Guidance</h3>
+              <p class="muted">Work directly with assigned trainers on progressive overload, posture, and injury-safe mechanics.</p>
+            </div>
+          </article>
+
+          <article class="home-feature-card">
+            <div class="home-feature-img">
+              <img src="{{ url_for('static', filename='img/recovery-studio.jpg') }}" alt="Functional training and mobility studio with turf track and dumbbells" loading="lazy">
+            </div>
+            <div class="home-feature-body">
+              <span class="eyebrow">Conditioning &amp; Mobility</span>
+              <h3>Functional Turf &amp; Recovery</h3>
+              <p class="muted">Dedicated conditioning lanes, free weights, and quiet recovery space for warmups and cooldowns.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="plans" class="home-section">
+      <div class="home-container">
+        <div class="home-section-head">
+          <span class="eyebrow">Membership Plans</span>
+          <h2>Simple, transparent tiers</h2>
+          <p class="muted">Live plans synced directly from our gym database. Register at the front desk and track your term online.</p>
+        </div>
+
+        <div class="plan-grid">
+          {% for p in plans %}
+          <article class="plan-card">
+            <span class="eyebrow">{{ p.duration_months }} {{ 'MONTH' if p.duration_months == 1 else 'MONTHS' }}</span>
+            <h2>{{ p.plan_name }}</h2>
+            <div class="price">₹{{ '{:,.0f}'.format(p.price) }}<small> / term</small></div>
+            <p class="muted">{{ p.description or 'Full gym floor access, locker rooms, and attendance tracking.' }}</p>
+            <div class="plan-foot">
+              <span>Includes portal access</span>
+              <a href="{{ url_for('member_register') }}" class="text-decoration-none fw-bold">Get started →</a>
+            </div>
+          </article>
+          {% else %}
+          <article class="plan-card">
+            <span class="eyebrow">1 MONTH</span>
+            <h2>Monthly Access</h2>
+            <div class="price">₹1,200<small> / term</small></div>
+            <p class="muted">Full access to strength floor, conditioning turf, and member portal.</p>
+            <div class="plan-foot"><span>Flexible billing</span><a href="{{ url_for('login') }}">Sign in →</a></div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section id="coaches" class="home-section home-section-alt">
+      <div class="home-container">
+        <div class="home-section-head">
+          <span class="eyebrow">Coaching Team</span>
+          <h2>Train with specialists</h2>
+          <p class="muted">Certified trainers paired with members based on goals and training experience.</p>
+        </div>
+        <div class="home-coach-grid">
+          {% for t in trainers %}
+          <article class="panel">
+            <div class="trainer-icon">{{ t.trainer_name[0]|upper }}</div>
+            <h3 style="font-size:16px;font-weight:700;margin:0 0 4px;">{{ t.trainer_name }}</h3>
+            <p class="muted mb-0" style="font-size:12px;">{{ t.specialization }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="home-footer">
+    <div class="home-container home-footer-inner">
+      <div class="brand p-0">
+        <span class="brand-mark">G</span>
+        <span>GYM<span class="brand-light">DESK</span></span>
+      </div>
+      <p class="muted mb-0" style="font-size:12px;">Gym Membership Management &amp; Attendance Analytics System</p>
+      <div class="home-footer-links">
+        <a href="{{ url_for('login') }}">Sign in</a>
+        <a href="{{ url_for('member_register') }}">Member registration</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

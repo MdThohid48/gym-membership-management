@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2ec">
+  <title>Create member account · GymDesk</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=2) }}">
+</head>
+<body class="auth-page">
+  <main class="auth-layout auth-layout-register">
+    <section class="auth-art">
+      <a class="brand" href="{{ url_for('home') }}">
+        <span class="brand-mark">G</span>
+        <span>GYM<span class="brand-light">DESK</span></span>
+      </a>
+      <div class="auth-art-copy">
+        <span class="eyebrow">Your Club, Close By</span>
+        <h1>Your progress, all in one place.</h1>
+        <p>See your current plan, payment history, and attendance whenever you need them.</p>
+      </div>
+      <div class="auth-art-foot"><span class="art-dot"></span> ONE PORTAL · YOUR GYM PROFILE</div>
+    </section>
+
+    <section class="auth-content">
+      <div class="auth-content-inner">
+        <a class="back-link" href="{{ url_for('login') }}">← Back to sign in</a>
+        <span class="eyebrow d-block mt-4">Member Access</span>
+        <h2>Create your login</h2>
+        <p class="auth-subtitle">Create your gym profile and member portal login.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} mb-3" role="alert">{{ message }}</div>
+          {% endfor %}
+        {% endwith %}
+
+        <form method="post" action="{{ url_for('member_register') }}" id="register-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="form-label d-block" for="full_name">Full name</label>
+          <input class="form-control w-100" id="full_name" name="full_name" autocomplete="name" required maxlength="120" value="{{ request.form.get('full_name', '') }}" placeholder="Your full name">
+
+          <div class="form-row">
+            <div>
+              <label class="form-label d-block mt-3" for="email">Email address</label>
+              <input class="form-control w-100" id="email" type="email" name="email" autocomplete="email" required maxlength="150" value="{{ request.form.get('email', '') }}" placeholder="you@example.com">
+            </div>
+            <div>
+              <label class="form-label d-block mt-3" for="phone">Phone number</label>
+              <input class="form-control w-100" id="phone" type="tel" name="phone" autocomplete="tel" required maxlength="20" value="{{ request.form.get('phone', '') }}" placeholder="Your phone number">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label class="form-label d-block mt-3" for="gender">Gender</label>
+              <select class="form-select w-100" id="gender" name="gender" required>
+                {% for value in ['Prefer not to say', 'Female', 'Male', 'Non-binary'] %}
+                  <option value="{{ value }}" {% if request.form.get('gender', 'Prefer not to say') == value %}selected{% endif %}>{{ value }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="form-label d-block mt-3" for="date_of_birth">Date of birth <span class="muted">(optional)</span></label>
+              <input class="form-control w-100" id="date_of_birth" type="date" name="date_of_birth" max="{{ today }}" value="{{ request.form.get('date_of_birth', '') }}">
+            </div>
+          </div>
+
+          <label class="form-label d-block mt-3" for="address">Address <span class="muted">(optional)</span></label>
+          <input class="form-control w-100" id="address" name="address" autocomplete="street-address" maxlength="255" value="{{ request.form.get('address', '') }}" placeholder="City or area">
+
+          <div class="form-row">
+            <div>
+              <label class="form-label d-block mt-3" for="password">Create password</label>
+              <input class="form-control w-100" id="password" type="password" name="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+            </div>
+            <div>
+              <label class="form-label d-block mt-3" for="confirm_password">Confirm password</label>
+              <input class="form-control w-100" id="confirm_password" type="password" name="confirm_password" autocomplete="new-password" minlength="8" required placeholder="Enter it again">
+            </div>
+          </div>
+
+          <p class="form-hint">Your member profile and login are created together. A membership plan can be assigned by gym staff after registration.</p>
+          <button class="btn btn-primary w-100 mt-2" type="submit" data-loading-label="Creating account…">Create member account <span aria-hidden="true">→</span></button>
+        </form>
+
+        <p class="auth-switch mt-3">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/forms.js') }}"></script>
+  <script>
+    const regForm = document.getElementById('register-form');
+    regForm?.addEventListener('submit', (e) => {
+      const p = regForm.elements.password;
+      const c = regForm.elements.confirm_password;
+      if (p.value !== c.value) {
+        e.preventDefault();
+        c.setCustomValidity('Passwords must match.');
+        c.reportValidity();
+        c.setCustomValidity('');
+      }
+    });
+  </script>
+</body>
+</html>

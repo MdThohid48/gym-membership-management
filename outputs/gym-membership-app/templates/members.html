@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block title %}Members{% endblock %}
+{% block heading %}Members{% endblock %}
+{% block content %}
+<div class="page-toolbar">
+  <p class="muted">Maintain member profiles and account status.</p>
+  <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#addModal">＋ Add member</button>
+</div>
+
+<div class="panel">
+  <div class="filter-bar">
+    <form class="search-row" method="get" action="{{ url_for('members') }}" role="search">
+      <input type="hidden" name="status" value="{{ status_filter }}">
+      <label class="visually-hidden" for="member-search">Search members</label>
+      <input class="form-control" id="member-search" name="q" value="{{ q }}" placeholder="Search name, phone, email, or member ID">
+      <button class="btn btn-outline-secondary" type="submit">Search</button>
+      {% if q %}<a class="btn btn-light" href="{{ url_for('members', status=status_filter) }}">Clear</a>{% endif %}
+    </form>
+    <div class="filter-pills" role="group" aria-label="Filter by status">
+      {% for val, label in [('all', 'All'), ('Active', 'Active'), ('Inactive', 'Inactive')] %}
+        <a class="filter-pill {% if status_filter == val %}active{% endif %}" href="{{ url_for('members', q=q, status=val) }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Member</th>
+          <th scope="col">Contact</th>
+          <th scope="col">Joined</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in members %}
+        <tr>
+          <td><b>{{ m.full_name }}</b><small class="d-block muted">#{{ m.member_id }} · {{ m.gender }}</small></td>
+          <td>{{ m.phone }}<small class="d-block muted">{{ m.email or '—' }}</small></td>
+          <td>{{ m.join_date }}</td>
+          <td><span class="badge-status {{ 'ok' if m.status == 'Active' else 'off' }}">{{ m.status }}</span></td>
+          <td class="actions-cell">
+            <button class="btn btn-sm btn-light" type="button" data-bs-toggle="modal" data-bs-target="#edit{{ m.member_id }}">Edit</button>
+            {% if m.status == 'Active' %}
+              <form class="d-inline" method="post" action="{{ url_for('deactivate_member', member_id=m.member_id) }}" onsubmit="return confirm('Deactivate {{ m.full_name }}?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-secondary" type="submit">Deactivate</button>
+              </form>
+            {% else %}
+              <form class="d-inline" method="post" action="{{ url_for('activate_member', member_id=m.member_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-secondary" type="submit">Activate</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty">No members found matching your filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% for m in members %}
+<div class="modal fade" id="edit{{ m.member_id }}" tabindex="-1" aria-labelledby="editLabel{{ m.member_id }}" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" method="post" action="{{ url_for('update_member', member_id=m.member_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="editLabel{{ m.member_id }}">Edit {{ m.full_name }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="editName{{ m.member_id }}">Full name</label>
+        <input class="form-control mb-3" id="editName{{ m.member_id }}" name="full_name" value="{{ m.full_name }}" maxlength="120" required>
+
+        <div class="row g-2 mb-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="editGender{{ m.member_id }}">Gender</label>
+            <select class="form-select" id="editGender{{ m.member_id }}" name="gender">
+              {% for g in ['Female', 'Male', 'Non-binary', 'Prefer not to say'] %}
+                <option {% if m.gender == g %}selected{% endif %}>{{ g }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="editDob{{ m.member_id }}">Date of birth</label>
+            <input class="form-control" id="editDob{{ m.member_id }}" name="date_of_birth" type="date" max="{{ today }}" value="{{ m.date_of_birth or '' }}">
+          </div>
+        </div>
+
+        <label class="form-label" for="editPhone{{ m.member_id }}">Phone</label>
+        <input class="form-control mb-3" id="editPhone{{ m.member_id }}" name="phone" type="tel" value="{{ m.phone }}" maxlength="20" required>
+
+        <label class="form-label" for="editEmail{{ m.member_id }}">Email</label>
+        <input class="form-control mb-3" id="editEmail{{ m.member_id }}" name="email" type="email" value="{{ m.email or '' }}" maxlength="150">
+
+        <label class="form-label" for="editAddress{{ m.member_id }}">Address</label>
+        <input class="form-control mb-3" id="editAddress{{ m.member_id }}" name="address" value="{{ m.address or '' }}" maxlength="255">
+
+        <label class="form-label" for="editStatus{{ m.member_id }}">Status</label>
+        <select class="form-select" id="editStatus{{ m.member_id }}" name="status">
+          <option {% if m.status == 'Active' %}selected{% endif %}>Active</option>
+          <option {% if m.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" type="submit">Update member</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" method="post" action="{{ url_for('add_member') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="addLabel">Add member</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="newName">Full name</label>
+        <input class="form-control mb-3" id="newName" name="full_name" maxlength="120" required>
+
+        <div class="row g-2 mb-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="newGender">Gender</label>
+            <select class="form-select" id="newGender" name="gender">
+              <option>Female</option>
+              <option>Male</option>
+              <option>Non-binary</option>
+              <option>Prefer not to say</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="newDob">Date of birth</label>
+            <input class="form-control" id="newDob" name="date_of_birth" type="date" max="{{ today }}">
+          </div>
+        </div>
+
+        <label class="form-label" for="newPhone">Phone</label>
+        <input class="form-control mb-3" id="newPhone" name="phone" type="tel" maxlength="20" required>
+
+        <label class="form-label" for="newEmail">Email</label>
+        <input class="form-control mb-3" id="newEmail" name="email" type="email" maxlength="150">
+
+        <label class="form-label" for="newAddress">Address</label>
+        <input class="form-control" id="newAddress" name="address" maxlength="255">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save member</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

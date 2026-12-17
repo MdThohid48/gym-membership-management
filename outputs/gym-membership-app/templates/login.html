@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2ec">
+  <title>Sign in · GymDesk</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=2) }}">
+</head>
+<body class="auth-page">
+  <main class="auth-layout">
+    <section class="auth-art">
+      <a class="brand" href="{{ url_for('home') }}">
+        <span class="brand-mark">G</span>
+        <span>GYM<span class="brand-light">DESK</span></span>
+      </a>
+      <div class="auth-art-copy">
+        <span class="eyebrow">Fitness Operations, in Focus</span>
+        <h1>Make room for better habits.</h1>
+        <p>Your membership, visits, and gym operations in one thoughtful workspace.</p>
+      </div>
+      <div class="auth-art-foot"><span class="art-dot"></span> MEMBER FIRST · BUILT FOR THE EVERYDAY</div>
+    </section>
+
+    <section class="auth-content">
+      <div class="auth-content-inner">
+        <span class="eyebrow">Welcome Back</span>
+        <h2>Sign in to GymDesk</h2>
+        <p class="auth-subtitle">Staff can use their username. Members can use their email or phone number.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} mb-3" role="alert">{{ message }}</div>
+          {% endfor %}
+        {% endwith %}
+
+        <form method="post" action="{{ url_for('login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="form-label d-block" for="identity">Username, email, or phone</label>
+          <input class="form-control w-100" id="identity" name="username" autocomplete="username" required autofocus placeholder="Enter your sign-in details">
+
+          <label class="form-label d-block mt-3" for="password">Password</label>
+          <div class="password-wrap">
+            <input class="form-control w-100" id="password" type="password" name="password" autocomplete="current-password" required placeholder="Enter your password">
+            <button class="password-toggle" type="button" data-toggle-password="password" aria-pressed="false">Show</button>
+          </div>
+
+          <button class="btn btn-primary w-100 mt-4" type="submit" data-loading-label="Signing in…">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+
+        <div class="auth-divider"><span>Member Access</span></div>
+        <p class="auth-switch">New to the member portal? <a href="{{ url_for('member_register') }}">Create member account</a></p>
+        <p class="auth-help">Create your profile here, or connect to a profile already registered by gym staff.</p>
+      </div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/forms.js') }}"></script>
+</body>
+</html>

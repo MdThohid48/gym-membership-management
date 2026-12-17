@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Plans{% endblock %}
+{% block heading %}Membership plans{% endblock %}
+{% block content %}
+<div class="page-toolbar">
+  <p class="muted">Plan catalog and pricing.</p>
+  <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#planModal">＋ Create plan</button>
+</div>
+
+<div class="plan-grid">
+  {% for p in plans %}
+  <article class="plan-card">
+    <div class="d-flex justify-content-between align-items-center">
+      <span class="eyebrow">{{ p.duration_months }} {{ 'MONTH' if p.duration_months == 1 else 'MONTHS' }}</span>
+      <button class="btn btn-sm btn-light" type="button" data-bs-toggle="modal" data-bs-target="#editPlan{{ p.plan_id }}">Edit</button>
+    </div>
+    <h2>{{ p.plan_name }}</h2>
+    <div class="price">₹{{ '{:,.0f}'.format(p.price) }}<small> / plan</small></div>
+    <p class="muted">{{ p.description or 'Standard gym access and facilities.' }}</p>
+    <div class="plan-foot">Available to assign <a href="{{ url_for('memberships') }}" class="text-decoration-none fw-bold">Assign →</a></div>
+  </article>
+  {% else %}
+  <div class="panel empty" style="grid-column: 1 / -1;">No membership plans yet. Create your first plan to begin assigning memberships.</div>
+  {% endfor %}
+</div>
+
+{% for p in plans %}
+<div class="modal fade" id="editPlan{{ p.plan_id }}" tabindex="-1" aria-labelledby="editPlanLabel{{ p.plan_id }}" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" method="post" action="{{ url_for('update_plan', plan_id=p.plan_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="editPlanLabel{{ p.plan_id }}">Edit {{ p.plan_name }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="editPlanName{{ p.plan_id }}">Plan name</label>
+        <input class="form-control mb-3" id="editPlanName{{ p.plan_id }}" name="plan_name" value="{{ p.plan_name }}" maxlength="80" required>
+
+        <label class="form-label" for="editPlanDur{{ p.plan_id }}">Duration in months (1–36)</label>
+        <input class="form-control mb-3" id="editPlanDur{{ p.plan_id }}" type="number" min="1" max="36" name="duration_months" value="{{ p.duration_months }}" required>
+
+        <label class="form-label" for="editPlanPrice{{ p.plan_id }}">Price (₹)</label>
+        <input class="form-control mb-3" id="editPlanPrice{{ p.plan_id }}" type="number" min="0.01" step="0.01" name="price" value="{{ p.price }}" required>
+
+        <label class="form-label" for="editPlanDesc{{ p.plan_id }}">Description</label>
+        <textarea class="form-control" id="editPlanDesc{{ p.plan_id }}" name="description" maxlength="255" rows="2">{{ p.description or '' }}</textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" type="submit">Update plan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+<div class="modal fade" id="planModal" tabindex="-1" aria-labelledby="createPlanLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" method="post" action="{{ url_for('add_plan') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="createPlanLabel">Create plan</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="newPlanName">Plan name</label>
+        <input class="form-control mb-3" id="newPlanName" name="plan_name" maxlength="80" required>
+
+        <label class="form-label" for="newPlanDur">Duration in months (1–36)</label>
+        <input class="form-control mb-3" id="newPlanDur" type="number" min="1" max="36" name="duration_months" required>
+
+        <label class="form-label" for="newPlanPrice">Price (₹)</label>
+        <input class="form-control mb-3" id="newPlanPrice" type="number" min="0.01" step="0.01" name="price" required>
+
+        <label class="form-label" for="newPlanDesc">Description</label>
+        <textarea class="form-control" id="newPlanDesc" name="description" maxlength="255" rows="2"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save plan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

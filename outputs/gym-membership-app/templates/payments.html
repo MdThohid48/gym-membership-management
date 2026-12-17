@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Payments{% endblock %}
+{% block heading %}Payments{% endblock %}
+{% block content %}
+<div class="page-toolbar">
+  <p class="muted">Record collections and track pending or failed transactions.</p>
+  <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#paymentModal">＋ Record payment</button>
+</div>
+
+<div class="panel">
+  <div class="filter-bar">
+    <div class="filter-pills" role="group" aria-label="Filter by payment status">
+      {% for val, label in [('all', 'All'), ('Successful', 'Successful'), ('Pending', 'Pending'), ('Failed', 'Failed')] %}
+        <a class="filter-pill {% if status_filter == val %}active{% endif %}" href="{{ url_for('payments', status=val) }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Member / Plan</th>
+          <th scope="col">Date</th>
+          <th scope="col">Method</th>
+          <th scope="col">Reference</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="text-end">Amount</th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in payments %}
+        <tr>
+          <td><b>{{ p.full_name }}</b><small class="d-block muted">{{ p.plan_name }} · #{{ p.membership_id }}</small></td>
+          <td>{{ p.payment_date }}</td>
+          <td>{{ p.payment_method }}</td>
+          <td>{{ p.transaction_reference or '—' }}</td>
+          <td>
+            <span class="badge-status {{ 'ok' if p.payment_status == 'Successful' else ('off' if p.payment_status == 'Failed' else 'wait') }}">
+              {{ p.payment_status }}
+            </span>
+          </td>
+          <td class="text-end tabular">₹{{ '{:,.2f}'.format(p.amount) }}</td>
+          <td class="actions-cell">
+            {% if p.payment_status == 'Pending' %}
+              <form class="d-inline" method="post" action="{{ url_for('update_payment_status', payment_id=p.payment_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="payment_status" value="Successful">
+                <button class="btn btn-sm btn-light" type="submit">Mark paid</button>
+              </form>
+              <form class="d-inline" method="post" action="{{ url_for('update_payment_status', payment_id=p.payment_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="payment_status" value="Failed">
+                <button class="btn btn-sm btn-outline-secondary" type="submit">Mark failed</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty">No payments found matching your filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" method="post" action="{{ url_for('add_payment') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="paymentModalLabel">Record payment</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="payMembership">Membership</label>
+        <select class="form-select mb-3" id="payMembership" name="membership_id" required>
+          {% for m in memberships %}
+            <option value="{{ m.membership_id }}">#{{ m.membership_id }} · {{ m.full_name }} · {{ m.plan_name }} (₹{{ '{:,.0f}'.format(m.price) }})</option>
+          {% endfor %}
+        </select>
+
+        <div class="row g-2 mb-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="payAmount">Amount (₹)</label>
+            <input class="form-control" id="payAmount" type="number" name="amount" step="0.01" min="0.01" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="payDate">Payment date</label>
+            <input class="form-control" id="payDate" type="date" name="payment_date" value="{{ today }}" required>
+          </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="payMethod">Method</label>
+            <select class="form-select" id="payMethod" name="payment_method">
+              {% for method in ['Cash', 'Card', 'UPI', 'Bank Transfer'] %}
+                <option>{{ method }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="payStatus">Status</label>
+            <select class="form-select" id="payStatus" name="payment_status">
+              <option>Successful</option>
+              <option>Pending</option>
+              <option>Failed</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="form-label" for="payRef">Transaction reference</label>
+        <input class="form-control" id="payRef" name="transaction_reference" maxlength="100" placeholder="Optional receipt or UPI ID">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save payment</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

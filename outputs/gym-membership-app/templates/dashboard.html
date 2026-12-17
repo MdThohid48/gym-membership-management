@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Overview{% endblock %}
+{% block heading %}Good day, {{ session.get('username', 'Admin') }}{% endblock %}
+{% block content %}
+<div class="welcome-row">
+  <div><p class="muted mb-0">Here's what's happening at your gym today.</p></div>
+  <div class="date-pill"><span class="pulse-dot" aria-hidden="true"></span> LIVE DATABASE</div>
+</div>
+
+<div class="stat-grid">
+  <article class="stat-card">
+    <div class="stat-top">
+      <span>Total members</span>
+      <span class="stat-icon blue" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+    </div>
+    <strong>{{ stats.total_members }}</strong>
+    <small>Registered profiles</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top">
+      <span>Active members</span>
+      <span class="stat-icon green" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+    </div>
+    <strong>{{ stats.active_members }}</strong>
+    <small>Valid active memberships</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top">
+      <span>Expired terms</span>
+      <span class="stat-icon orange" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+    </div>
+    <strong>{{ stats.expired_members }}</strong>
+    <small>Past membership terms</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top">
+      <span>Expiring in 7 days</span>
+      <span class="stat-icon red" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+    </div>
+    <strong>{{ stats.expiring_soon }}</strong>
+    <small>Follow-up recommended</small>
+  </article>
+</div>
+
+<div class="stat-grid stat-grid-two">
+  <article class="stat-card">
+    <div class="stat-top">
+      <span>Today's check-ins</span>
+      <span class="stat-icon purple" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+    </div>
+    <strong class="stat-number">{{ stats.today_attendance }}</strong>
+    <small>Recorded today</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top">
+      <span>Total successful revenue</span>
+      <span class="stat-icon green" aria-hidden="true">₹</span>
+    </div>
+    <strong class="stat-number">₹ {{ '{:,.0f}'.format(stats.total_revenue) }}</strong>
+    <small>All-time collections</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top">
+      <span>Revenue this month</span>
+      <span class="stat-icon blue" aria-hidden="true">↗</span>
+    </div>
+    <strong class="stat-number">₹ {{ '{:,.0f}'.format(stats.monthly_revenue) }}</strong>
+    <small>Current billing month</small>
+  </article>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">Quick Access</span>
+      <h2>Manage your gym</h2>
+    </div>
+  </div>
+  <div class="quick-links">
+    {% for endpoint, label, desc in [
+      ('members', 'Add a member', 'Register and manage member profiles'),
+      ('memberships', 'Assign membership', 'Connect a member to a plan'),
+      ('attendance', 'Record attendance', 'Check members in and out'),
+      ('analytics', 'View analytics', 'Explore trends and performance')
+    ] %}
+    <a href="{{ url_for(endpoint) }}">
+      <span><b>{{ label }}</b><small>{{ desc }}</small></span>
+      <i aria-hidden="true">→</i>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Attendance{% endblock %}
+{% block heading %}Attendance{% endblock %}
+{% block content %}
+<div class="page-toolbar">
+  <p class="muted">Check members in and close open visits (one visit per member per date).</p>
+  <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#checkinModal">＋ Check in member</button>
+</div>
+
+<div class="panel">
+  <div class="filter-bar">
+    <form class="search-row" method="get" action="{{ url_for('attendance') }}" role="search">
+      <label class="visually-hidden" for="att-search">Search attendance</label>
+      <input class="form-control" id="att-search" name="q" value="{{ q }}" placeholder="Search member name or ID">
+      <label class="visually-hidden" for="att-date">Filter by date</label>
+      <input class="form-control" id="att-date" name="date" type="date" value="{{ date_filter }}" style="max-width:170px;">
+      <button class="btn btn-outline-secondary" type="submit">Filter</button>
+      {% if q or date_filter %}<a class="btn btn-light" href="{{ url_for('attendance') }}">Clear</a>{% endif %}
+    </form>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Member</th>
+          <th scope="col">Date</th>
+          <th scope="col">Check in</th>
+          <th scope="col">Check out</th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in attendance %}
+        <tr>
+          <td><b>{{ a.full_name }}</b><small class="d-block muted">#{{ a.member_id }}</small></td>
+          <td>{{ a.attendance_date }}</td>
+          <td>{{ a.check_in }}</td>
+          <td>
+            {% if a.check_out %}
+              {{ a.check_out }}
+            {% else %}
+              <span class="badge-status ok">In gym</span>
+            {% endif %}
+          </td>
+          <td class="actions-cell">
+            {% if not a.check_out %}
+            <form class="d-inline" method="post" action="{{ url_for('checkout', attendance_id=a.attendance_id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-secondary" type="submit">Check out</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty">No attendance records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="checkinModal" tabindex="-1" aria-labelledby="checkinLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" method="post" action="{{ url_for('checkin') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="checkinLabel">Member check-in</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="checkinMember">Active member</label>
+        <select class="form-select" id="checkinMember" name="member_id" required>
+          {% for m in members %}<option value="{{ m.member_id }}">{{ m.full_name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" type="submit">Record check-in</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
